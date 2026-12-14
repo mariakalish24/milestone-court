@@ -1,0 +1,15 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "contractAddress": "0xb85bb1e4b35C1EC4789f8b64FaB26C4bC51E40D9",
+  "deployTx": "0xcc6d30b169631c91fe23305061430fd21a2b9690f5763f7f57bd1e3655b3f634",
+  "deployer": "0x4EB9067e1894BC25eFb615F3aBBc9Be9fE868bB5",
+  "demoCase": {
+    "createTx": "0x6817651d92ab4ed0dfe33fea1f7b691f11fc60257ca2990c546ae7d281512a8b",
+    "evidenceTx": "0x004d3399e14a80d1e53c67ca245d91a3b7570122081abc1770c3f126265de620",
+    "responseTx": "0xdfc69216010ef4b74e44a422bad05d33526ef20ed08731590ead8fd5d239914e",
+    "resolveTx": "0xb9bc38e03c7080c8835dfeee1ed233558b120387c800ce16ec6faa53a538c8ce",
+    "verdict": "seller_full",
+    "seller_pct": 100
+  }
+}

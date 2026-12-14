@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Milestone Court — Internet Court for freelance escrow</title>
+<style>
+  :root { --bg:#0e0f14; --card:#171923; --line:#262a3a; --text:#eef0f8; --muted:#9aa3b8;
+          --accent:#ff7a1a; --accent2:#ffb347; --good:#3ddc97; --bad:#ff5c6c; --warn:#ffd166; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:radial-gradient(1000px 500px at 80% -10%, #2a1c10 0, var(--bg) 55%); color:var(--text); }
+  header { max-width:1080px; margin:0 auto; padding:40px 20px 8px; display:flex;
+           justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:38px; letter-spacing:-.02em; }
+  h1 .gavel { color:var(--accent); }
+  .sub { color:var(--muted); max-width:640px; line-height:1.55; margin-top:10px; }
+  .badge { display:inline-block; padding:3px 10px; border:1px solid var(--line); border-radius:999px;
+           font-size:12px; color:var(--accent2); margin-bottom:12px; }
+  main { max-width:1080px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:860px){ main{grid-template-columns:1fr;} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .card h2 { margin:0 0 6px; font-size:19px; }
+  .card p.hint { color:var(--muted); font-size:13.5px; line-height:1.5; margin:0 0 14px; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:12px 0 5px; }
+  input, textarea { width:100%; background:#10121b; border:1px solid var(--line); color:var(--text);
+                    border-radius:10px; padding:10px 12px; font:inherit; font-size:14px; }
+  textarea { min-height:74px; resize:vertical; }
+  button { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#1a1005; border:0;
+           padding:11px 18px; border-radius:999px; font-weight:700; cursor:pointer; margin-top:16px; }
+  button.secondary { background:transparent; color:var(--accent2); border:1px solid var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .stats { display:flex; gap:12px; margin:18px 0 4px; flex-wrap:wrap; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 18px; }
+  .stat b { font-size:22px; display:block; }
+  .stat span { color:var(--muted); font-size:12px; }
+  .case { border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; background:#12141f; }
+  .case h3 { margin:0 0 4px; font-size:16.5px; }
+  .meta { color:var(--muted); font-size:12.5px; line-height:1.6; word-break:break-all; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .pill.open { background:#2b2410; color:var(--warn); }
+  .pill.resolved { background:#0f2b1f; color:var(--good); }
+  .verdict { margin-top:12px; border-top:1px dashed var(--line); padding-top:12px; }
+  .splitbar { height:14px; border-radius:999px; overflow:hidden; display:flex; margin:8px 0; background:#3a1620; }
+  .splitbar .seller { background:linear-gradient(90deg,var(--good),#7be7bd); }
+  .timeline { color:var(--muted); font-size:12px; margin-top:10px; }
+  .timeline li { margin:2px 0; }
+  #log { white-space:pre-wrap; font-size:13px; color:var(--muted); }
+  #log a { color:var(--accent2); }
+  footer { max-width:1080px; margin:0 auto; padding:6px 20px 44px; color:var(--muted); font-size:13px; line-height:1.6; }
+  .wide { grid-column:1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="badge">GENLAYER · INTERNET COURT: PARTNER DEMO LAB</span>
+    <h1>Milestone <span class="gavel">Court</span></h1>
+    <p class="sub">Freelance milestone escrow, judged on-chain. A buyer locks a milestone
+      behind acceptance criteria, the seller submits deliverable evidence, and GenLayer
+      validators fetch that evidence and return a verdict with a payment split —
+      no platform arbitrator, no trusted judge.</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-cases">–</b><span>cases filed</span></div>
+      <div class="stat"><b id="stat-resolved">–</b><span>verdicts reached</span></div>
+      <div class="stat"><b>61999</b><span>GenLayer Studio chain</span></div>
+    </div>
+  </div>
+  <div>
+    <button id="connect">Connect wallet</button>
+    <div class="meta" id="wallet" style="margin-top:8px;text-align:right"></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · Open a milestone case</h2>
+    <p class="hint">The buyer defines what “done” means before work starts. The court
+      later judges the evidence against exactly these criteria.</p>
+    <label>Milestone title</label>
+    <input id="f-title" placeholder="Landing page for Acme launch" />
+    <label>Milestone description</label>
+    <textarea id="f-desc" placeholder="Design and build a one-page marketing site…"></textarea>
+    <label>Acceptance criteria</label>
+    <textarea id="f-criteria" placeholder="1) Page live at the agreed URL. 2) Mobile responsive. 3) Lighthouse performance ≥ 90. 4) Brand colors #FF7A1A on dark."></textarea>
+    <label>Escrowed amount (label)</label>
+    <input id="f-amount" placeholder="500 GEN" />
+    <label>Seller address</label>
+    <input id="f-seller" placeholder="0x…" />
+    <button id="btn-create">File case on-chain</button>
+  </section>
+
+  <section class="card">
+    <h2>2 · Evidence &amp; verdict</h2>
+    <p class="hint">Seller submits deliverable links, buyer responds, then anyone can
+      call the court. Validators fetch the evidence pages themselves — screenshots
+      and claims alone do not decide the case.</p>
+    <label>Case ID</label>
+    <input id="e-case" placeholder="case-1" />
+    <label>Your statement</label>
+    <textarea id="e-text" placeholder="Delivered: live page, repo and Lighthouse report linked below…"></textarea>
+    <label>Evidence URLs (comma-separated, max 4)</label>
+    <input id="e-urls" placeholder="https://example.com/deliverable, https://github.com/…" />
+    <div>
+      <button id="btn-evidence" class="secondary">Submit seller evidence</button>
+      <button id="btn-response" class="secondary">Submit buyer response</button>
+    </div>
+    <button id="btn-resolve">⚖️ Ask the court to resolve</button>
+    <p class="hint" style="margin-top:12px">Resolution runs the Intelligent Contract:
+      each validator independently fetches the evidence and judges it, and the verdict
+      is accepted only if they agree on the outcome and the split.</p>
+  </section>
+
+  <section class="card wide">
+    <h2>Court docket</h2>
+    <p class="hint">Live from the contract on GenLayer Studio. Reads need no wallet.</p>
+    <div id="cases">Loading cases…</div>
+    <button id="btn-refresh" class="secondary">Refresh docket</button>
+  </section>
+
+  <section class="card wide">
+    <h2>Activity</h2>
+    <div id="log">Ready.</div>
+  </section>
+</main>
+
+<footer>
+  Milestone Court is the adjudication layer: the verdict records the seller’s earned
+  percentage of the escrowed milestone, which an escrow contract or payment rail can
+  settle from. Contract: <span id="contract-addr"></span> ·
+  Built for GenLayer’s Internet Court: Partner Demo Lab mission.
+</footer>
+
+<script src="config.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/genlayer-js@latest";
+import { studionet } from "https://esm.sh/genlayer-js@latest/chains";
+
+const cfg = window.MILESTONE_COURT;
+document.getElementById("contract-addr").textContent = cfg.contractAddress;
+const log = (m) => { document.getElementById("log").innerHTML += "\n" + m; };
+const $ = (id) => document.getElementById(id);
+let account = null;
+
+const readClient = () => createClient({ chain: studionet });
+const writeClient = () => createClient({ chain: studionet, account });
+
+async function connect() {
+  if (!window.ethereum) { log("No EVM wallet found — install MetaMask to write. Reads still work."); return; }
+  const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  account = accounts[0];
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0x" + cfg.chainId.toString(16) }] });
+  } catch (e) {
+    await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+      chainId: "0x" + cfg.chainId.toString(16), chainName: "GenLayer Studio",
+      rpcUrls: [cfg.rpcUrl], nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 } }] });
+  }
+  $("wallet").textContent = account;
+  log("Wallet connected: " + account);
+}
+
+async function write(fn, args, label) {
+  if (!account) await connect();
+  if (!account) return;
+  log(label + " — sending transaction…");
+  const hash = await writeClient().writeContract({
+    address: cfg.contractAddress, functionName: fn, args, value: 0n });
+  log(label + ' tx: <a target="_blank" href="' + cfg.explorerUrl + "/tx/" + hash + '">' + hash + "</a>");
+  await writeClient().waitForTransactionReceipt({ hash, retries: 120, interval: 3000 });
+  log(label + " — accepted on-chain.");
+  await refresh();
+}
+
+const verdictLabel = {
+  seller_full: "Seller paid in full", seller_partial: "Partial payment to seller",
+  buyer_refund: "Buyer refunded", needs_more_evidence: "More evidence needed" };
+
+function caseHtml(c) {
+  const v = c.verdict;
+  const pill = c.status === "resolved"
+    ? '<span class="pill resolved">resolved</span>'
+    : '<span class="pill open">' + c.status.replaceAll("_", " ") + "</span>";
+  let verdict = "";
+  if (v) {
+    verdict = `<div class="verdict"><b>⚖️ ${verdictLabel[v.verdict] || v.verdict}</b>
+      — seller earns <b>${v.seller_pct}%</b> of ${c.amount_label || "the escrow"}
+      <div class="splitbar"><div class="seller" style="width:${v.seller_pct}%"></div></div>
+      <div class="meta">Seller ${v.seller_pct}% · Buyer ${100 - v.seller_pct}%</div>
+      <p style="line-height:1.55">${v.reasoning || ""}</p>
+      <div class="meta">Criteria met: ${v.criteria_met || "—"}<br>
+      Criteria missing: ${v.criteria_missing || "—"}</div></div>`;
+  }
+  return `<article class="case"><h3>${c.title} ${pill}</h3>
+    <div class="meta">${c.id} · escrow ${c.amount_label || "—"}<br>
+    buyer ${c.buyer}<br>seller ${c.seller || "—"}</div>
+    <p style="line-height:1.55"><b>Criteria:</b> ${c.acceptance_criteria}</p>
+    ${c.seller_evidence_text ? `<p style="line-height:1.55"><b>Seller evidence:</b> ${c.seller_evidence_text}</p>` : ""}
+    ${c.buyer_response_text ? `<p style="line-height:1.55"><b>Buyer response:</b> ${c.buyer_response_text}</p>` : ""}
+    ${verdict}
+    <ul class="timeline">${(c.timeline || []).map(t => "<li>" + t.replaceAll("_", " ") + "</li>").join("")}</ul>
+  </article>`;
+}
+
+async function refresh() {
+  try {
+    const client = readClient();
+    const stats = await client.readContract({ address: cfg.contractAddress,
+      functionName: "get_stats", args: [] });
+    $("stat-cases").textContent = stats.case_count;
+    $("stat-resolved").textContent = stats.resolved_count;
+    const ids = await client.readContract({ address: cfg.contractAddress,
+      functionName: "list_case_ids", args: [] });
+    const list = String(ids).split(",").filter(Boolean).reverse();
+    if (!list.length) { $("cases").textContent = "No cases yet — file the first one."; return; }
+    const html = [];
+    for (const id of list.slice(0, 20)) {
+      const c = await client.readContract({ address: cfg.contractAddress,
+        functionName: "get_case", args: [id] });
+      html.push(caseHtml(c));
+    }
+    $("cases").innerHTML = html.join("");
+  } catch (e) {
+    $("cases").textContent = "Could not read the contract yet (" + e.message + ").";
+  }
+}
+
+$("connect").onclick = connect;
+$("btn-refresh").onclick = refresh;
+$("btn-create").onclick = () => write("create_case",
+  [$("f-title").value, $("f-desc").value, $("f-criteria").value,
+   $("f-amount").value, $("f-seller").value], "Create case").catch(e => log("Error: " + e.message));
+$("btn-evidence").onclick = () => write("submit_evidence",
+  [$("e-case").value, $("e-text").value, $("e-urls").value], "Submit evidence").catch(e => log("Error: " + e.message));
+$("btn-response").onclick = () => write("submit_response",
+  [$("e-case").value, $("e-text").value, $("e-urls").value], "Submit response").catch(e => log("Error: " + e.message));
+$("btn-resolve").onclick = () => write("resolve_case",
+  [$("e-case").value], "Resolve case").catch(e => log("Error: " + e.message));
+
+refresh();
+</script>
+</body>
+</html>

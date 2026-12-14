@@ -1,7 +1,6 @@
 # Portal submission text (paste into Submit contribution)
 
-**Category:** Projects
-**Mission:** Internet Court: Partner Demo Lab
+**Category:** Projects (generic builder contribution, no Discord role required)
 
 **Title:**
 Milestone Court — Internet Court adjudication for freelance milestone escrow

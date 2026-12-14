@@ -2,7 +2,7 @@
 
 **Internet Court for freelance milestone escrow — judged by GenLayer validators, not a platform arbitrator.**
 
-Built for GenLayer's **Internet Court: Partner Demo Lab** mission (Projects category).
+Submitted as a GenLayer Portal **Projects** builder contribution.
 
 ## The problem
 
